@@ -8,10 +8,13 @@ exports.uploadVideo = async (req, res) => {
   if (!req.file) return res.status(400).json({ msg: 'No file' });
   try {
     const user = await User.findById(req.user.id);
+    // Use local file path (in production, this would be S3 URL)
+    const videoUrl = `/uploads/${req.file.filename}`;
+    
     const video = new Video({
       title: req.body.title,
       description: req.body.description || '',
-      videoUrl: req.file.location,
+      videoUrl: videoUrl,
       owner: req.user.id,
       ownerName: user.username,
       resolution: req.body.resolution || '1080p',
@@ -19,12 +22,7 @@ exports.uploadVideo = async (req, res) => {
     });
     await video.save();
     
-    const signedUrl = s3.getSignedUrl('getObject', {
-      Bucket: process.env.S3_BUCKET || 'dummy-bucket',
-      Key: req.file.key,
-      Expires: 3600
-    });
-    res.json({ videoUrl: signedUrl, videoId: video._id });
+    res.json({ videoUrl: videoUrl, videoId: video._id });
   } catch (err) { 
     res.status(500).json({ msg: err.message }); 
   }
