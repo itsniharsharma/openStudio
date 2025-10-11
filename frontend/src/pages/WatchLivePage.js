@@ -12,7 +12,6 @@ const WatchLivePage = () => {
   const [loading, setLoading] = useState(true);
   const [viewers, setViewers] = useState(0);
   
-  const videoRef = useRef(null);
   const socketRef = useRef(null);
 
   useEffect(() => {
